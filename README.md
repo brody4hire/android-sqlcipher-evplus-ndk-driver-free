@@ -34,6 +34,10 @@ Minimum API level: __android-22 (Android 5.1)__
 
     __4.13.0__
 
+with custom crypto build from OpenSSL version:
+
+    __3.5.5__
+
 ### android-ndk version notes
 
 See the following reference for installing older `android-ndk` cask using Homebrew: <https://www.jverdeyen.be/mac/downgrade-brew-cask-application/>
