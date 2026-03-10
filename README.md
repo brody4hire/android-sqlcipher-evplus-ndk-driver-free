@@ -1,9 +1,10 @@
-# android-sqlite-evplus-ndk-driver-free build (with evplus-ext user defined functions)
+# android-sqlcipher-evplus-ndk-driver-free build (with evplus-ext user defined functions)
 
-Provides Android NDK build of SQLite with an optimized JSON-based data interface and a workaround for large SELECT results, with a low-level API for Cordova SQLite evplus plugin versions.
+Provides Android NDK build of SQLCipher with an optimized JSON-based data interface and a workaround for large SELECT results, with a low-level API for Cordova SQLCipher evplus plugin versions.
 
 Based on:
 
+- [`storesafe/android-sqlite-evplus-ndk-driver-free`](https://github.com/storesafe/android-sqlite-evplus-ndk-driver-free)
 - [`storesafe/android-sqlite-evcore-ndk-driver-free`](https://github.com/storesafe/android-sqlite-evcore-ndk-driver-free)
 - [`liteglue/Android-sqlite-native-driver`](https://github.com/liteglue/Android-sqlite-native-driver).
 
@@ -13,9 +14,9 @@ License: GPL v3 (<https://www.gnu.org/licenses/gpl-3.0.txt>) or commercial licen
 
 ## About
 
-android-sqlite-evplus-ndk-driver-free provides build of a JAR with the following:
+android-sqlcipher-evplus-ndk-driver-free provides build of a JAR with the following:
 - single `EVNDKDriver` class with native Java interface to the needed C functions
-- automatic build for _current_ _Android NDK targets (`armeabi-v7a`, `x86`, `x86_64`, `arm64-v8a`)_ that is accessible from the native Java interface, with the following user defined functions:
+- automatic build of SQLCipher, with custom OpenSSL crypto library build (with many cryptos disabled), for _current_ _Android NDK targets (`armeabi-v7a`, `x86`, `x86_64`, `arm64-v8a`)_ that is accessible from the native Java interface, with the following user defined functions:
   - `REGEXP` integrated from [brodybits / sqlite3-regexp-cached](https://github.com/brodybits/sqlite3-regexp-cached) (based on <http://git.altlinux.org/people/at/packages/?p=sqlite3-pcre.git> by Alexey Tourbin, public domain)
   - `BASE64` and `BLOBFROMBASE64` integrated from [brodybits / sqlite3-base64](https://github.com/brodybits/sqlite3-base64), using [brodybits / libb64-core](https://github.com/brodybits/libb64-core) (based on <http://libb64.sourceforge.net/> by Chris Venter, public domain)
 
@@ -27,11 +28,11 @@ Minimum API level: __android-22 (Android 5.1)__
 
 **WARNING:** The reference handles that are returned by the `EVNDKDriver` library functions are raw C pointer values. If someone uses a reference handle that is not valid, or no longer valid with the `EVNDKDriver` library the behavior is undefined (may crash, for example). It is NOT recommended to use this API directly unless you really understand how this library works internally.
 
-## SQLite build information
+## SQLCipher build information
 
-### SQLite version
+### SQLCipher version
 
-    __3.40.0__
+    __4.13.0__
 
 ### android-ndk version notes
 
@@ -53,7 +54,7 @@ See also for some historical `android-ndk` cask information:
 
 FUTURE TODO: better documentation of API and some internal details
 
-### SQLite build flags
+### SQLCipher build flags
 
 - `-DSQLITE_THREADSAFE=1`
 - `-DSQLITE_DEFAULT_SYNCHRONOUS=3`
@@ -62,7 +63,7 @@ FUTURE TODO: better documentation of API and some internal details
 - `-DSQLITE_OMIT_DEPRECATED`
 - `-DSQLITE_OMIT_PROGRESS_CALLBACK`
 - `-DSQLITE_OMIT_SHARED_CACHE`
-- `-DSQLITE_TEMP_STORE=2`
+- `-DSQLITE_TEMP_STORE=3`
 - `-DSQLITE_OMIT_LOAD_EXTENSION`
 - `-DSQLITE_ENABLE_FTS3`
 - `-DSQLITE_ENABLE_FTS3_PARENTHESIS`
@@ -70,6 +71,9 @@ FUTURE TODO: better documentation of API and some internal details
 - `-DSQLITE_ENABLE_FTS5`
 - `-DSQLITE_ENABLE_RTREE`
 - `-DSQLITE_ENABLE_JSON1`
+- `-DSQLITE_HAS_CODEC`
+- `-DSQLITE_EXTRA_INIT=sqlcipher_extra_init`
+- `-DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown`
 
 New stable default page size and cache size (<https://sqlite.org/pgszchng2016.html>):
 
@@ -103,7 +107,14 @@ $ `make init`
 
 Then to build:
 
+$ `make openssl-crypto-build-all`
+$ `make sqlcipher-source-build`
 $ `make`
+
+NOTE that the following environment variables need to be set for `` to work:
+
+- ANDROID_NDK_ROOT
+- PATH should include path to required cross-compiler tools from Android NDK, for example (on macOS Darwin host): $ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/darwin-x86_64/bin
 
 ## Regenerage Java & C glue code
 

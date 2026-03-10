@@ -7,3 +7,5 @@ lib
 libs
 *.jar
 *.zip
+openssl-*
+sqlcipher-*
